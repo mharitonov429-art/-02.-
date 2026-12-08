@@ -1,4 +1,6 @@
 {
-  "contactEmail": "info@example.ru",
-  "contactNote": "Замените адрес на рабочую почту: он подставляется во все кнопки «Добавить организацию»."
+  "contactName": "Матвей Харитонов",
+  "contactEmail": "zames.78@mail.ru",
+  "contactPhone": "+7 (917) 746-42-95",
+  "contactPhoneRaw": "+79177464295"
 }
