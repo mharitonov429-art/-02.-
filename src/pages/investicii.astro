@@ -1,0 +1,275 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import projects from '../data/investments.json';
+import site from '../data/site.json';
+
+const title = 'Инвестиции в Месягутово и Дуванском районе: проекты Северо-Востока Башкирии';
+const description = 'Инвестиционные проекты Месягутово и Дуванского района: пансионат, ФОК, ветклиника, торговые помещения, ИИ-центр, гидропоника. Ищем частных инвесторов.';
+const updated = '2026-12-08';
+const base = new URL('/investicii/', Astro.site ?? Astro.url).href;
+const mail = (subject) => `mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}`;
+
+const facts = [
+  { value: '≈ 12 тыс.', label: 'жителей в Месягутово, центре района' },
+  { value: '30 942', label: 'жителя в Дуванском районе (перепись 2020 года)' },
+  { value: '3 246 км²', label: 'площадь района, около 58 % занимают леса' },
+  { value: '47', label: 'сельских населённых пунктов в 13 сельских поселениях' }
+];
+
+const faq = [
+  {
+    q: 'Какие инвестиционные проекты есть в Месягутово и Дуванском районе?',
+    a: 'На этой странице собраны проекты, под которые мы ищем частных инвесторов: летний комплекс на набережной реки Ай, пансионат, торговые помещения, доходный дом, физкультурно-оздоровительный комплекс, ветеринарная клиника, серверный центр для локального ИИ, контактный зоопарк, гидропонная светокультура и водородные технологии.'
+  },
+  {
+    q: 'Это официальный инвестиционный портал района?',
+    a: 'Нет. Страницу ведёт инициативная группа проекта «Регион02 Навигатор». Официальные сведения о районе размещает администрация Дуванского района на сайте duvan.bashkortostan.ru.'
+  },
+  {
+    q: 'Какую доходность можно получить?',
+    a: 'Мы не обещаем и не гарантируем доходность. Экономические расчёты готовятся по каждому проекту отдельно и передаются заинтересованным инвесторам по запросу.'
+  },
+  {
+    q: 'В каком виде можно участвовать?',
+    a: 'Формат участия обсуждается по каждому проекту отдельно. Напишите нам, какой вариант вам ближе, и мы предложим подходящий проект.'
+  },
+  {
+    q: 'Можно ли предложить собственный проект для района?',
+    a: 'Да. Если у вас есть идея или готовый бизнес-проект для северо-востока Башкортостана, напишите нам. Мы поможем описать его и показать инвесторам.'
+  }
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': base,
+      url: base,
+      name: title,
+      description,
+      inLanguage: 'ru',
+      dateModified: updated,
+      isPartOf: { '@type': 'WebSite', name: 'Регион02 Навигатор', url: new URL('/', Astro.site ?? Astro.url).href },
+      about: 'Инвестиционные проекты Месягутово и Дуванского района Республики Башкортостан'
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', Astro.site ?? Astro.url).href },
+        { '@type': 'ListItem', position: 2, name: 'Инвестиции', item: base }
+      ]
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Инвестиционные проекты Месягутово и Дуванского района',
+      itemListElement: projects.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: p.title,
+        url: `${base}#${p.id}`
+      }))
+    }
+  ]
+};
+---
+<MainLayout title={title} description={description} canonicalPath="/investicii/">
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Регион02 Навигатор — главная">
+      <span class="brand-mark">02</span>
+      <span><strong>Регион02</strong><small>НАВИГАТОР</small></span>
+    </a>
+    <nav aria-label="Основное меню">
+      <a href="/#catalog">Каталог</a>
+      <a href="/#districts">Районы</a>
+      <a href="/#partners">Партнёры</a>
+      <a href="/investicii/" aria-current="page" class="current">Инвестиции</a>
+      <a href="/#about">О проекте</a>
+    </nav>
+    <a class="add-link" href={mail('Инвестиции: вопрос по проектам')}>Написать нам</a>
+  </header>
+
+  <main>
+    <nav class="crumbs" aria-label="Навигация по разделам"><a href="/">Главная</a> <span>›</span> <span>Инвестиции</span></nav>
+
+    <section class="hero">
+      <span class="eyebrow"><span class="dot"></span> Северо-восток Республики Башкортостан</span>
+      <h1>Инвестиции Северо-Востока Республики Башкортостан</h1>
+      <p class="lead">Месягутово и Дуванский район: частные инвестиционные проекты на северо-востоке Башкирии. Здесь собраны идеи и площадки, под которые мы ищем частных инвесторов, партнёров и благотворителей.</p>
+      <div class="hero-actions">
+        <a class="button" href="#proekty">Смотреть проекты</a>
+        <a class="ghost" href={mail('Инвестиции: хочу получить описания проектов')}>Запросить описания</a>
+      </div>
+      <p class="updated">Обновлено: <time datetime={updated}>8 декабря 2026</time></p>
+    </section>
+
+    <section class="band">
+      <div class="inner">
+        <h2>Дуванский район в цифрах</h2>
+        <div class="facts">
+          {facts.map(f => <div class="fact"><strong>{f.value}</strong><span>{f.label}</span></div>)}
+        </div>
+        <p class="source">Источник: официальный сайт администрации Дуванского района, duvan.bashkortostan.ru.</p>
+      </div>
+    </section>
+
+    <section class="inner block" id="mesyagutovo">
+      <h2>Почему Месягутово</h2>
+      <p>Село Месягутово — административный центр Дуванского района на северо-востоке Республики Башкортостан. Здесь работают районные организации, торговля и службы, а через село проходит река Ай. Вокруг расположены 46 других сельских населённых пунктов района.</p>
+      <p>Для инвестора это возможность начать проект в районном центре с живым локальным спросом, а не в перенасыщенном городском рынке. Мы подробно знаем местные организации и можем помочь с первыми контактами. Справочник «Регион02 Навигатор» уже собирает данные об организациях всех восьми районов северо-востока.</p>
+    </section>
+
+    <section class="inner block" id="proekty">
+      <h2>Инвестиционные проекты Месягутово и Дуванского района</h2>
+      <p class="muted">Ниже десять проектов. По каждому можно запросить подробное описание.</p>
+      <div class="grid">
+        {projects.map((p, i) => (
+          <article class="card" id={p.id}>
+            <div class="card-top">
+              <span class="tag">{p.kind}</span>
+              {p.status && <span class="status">{p.status}</span>}
+            </div>
+            <h3>{p.title}</h3>
+            <p class="place">{p.place}</p>
+            <p>{p.summary}</p>
+            {p.points && <ul>{p.points.map(point => <li>{point}</li>)}</ul>}
+            {p.publication && (
+              <div class="pub">
+                <strong>Научная основа</strong>
+                <p>{p.publication.authors} {p.publication.title} // {p.publication.source}</p>
+                <p class="note">{p.publication.note}</p>
+              </div>
+            )}
+            {p.links.length > 0 && <div class="links">{p.links.map(l => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}</div>}
+            <a class="ask" href={mail('Инвестиции: ' + p.title)}>Запросить описание проекта →</a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="inner block">
+      <div class="own">
+        <h2>Есть другой запрос или проект</h2>
+        <p>Мы готовы подобрать площадку или партнёров под ваш запрос в районе, а также описать и представить инвесторам ваш собственный проект. Напишите, что вас интересует.</p>
+        <a class="button" href={mail('Инвестиции: другой запрос')}>Отправить запрос</a>
+      </div>
+    </section>
+
+    <section class="inner block" id="kak">
+      <h2>Как стать инвестором или партнёром</h2>
+      <ol class="steps">
+        <li><strong>Напишите нам.</strong> Укажите, какой проект вас интересует и в каком формате вы готовы участвовать.</li>
+        <li><strong>Получите описание.</strong> Мы отправим подробности по выбранному проекту.</li>
+        <li><strong>Договоримся о встрече.</strong> Обсудим условия и возможные варианты участия.</li>
+      </ol>
+    </section>
+
+    <section class="inner block" id="kontakty">
+      <h2>Контакты</h2>
+      <p class="contact"><strong>{site.contactName}</strong><br/>Телефон: <a href={`tel:${site.contactPhoneRaw}`}>{site.contactPhone}</a><br/>Почта: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+    </section>
+
+    <section class="inner block" id="voprosy">
+      <h2>Вопросы об инвестициях в Дуванском районе</h2>
+      {faq.map(item => (
+        <details>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </section>
+
+    <section class="inner block disclaimer">
+      <p><strong>Важно.</strong> Страницу ведёт инициативная группа проекта «Регион02 Навигатор». Она не является официальным ресурсом администрации района. Размещённые сведения носят информационный характер, не являются публичной офертой и не гарантируют доходность. Условия по каждому проекту уточняются при обращении.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="/"><span class="brand-mark">02</span><span><strong>Регион02</strong><small>НАВИГАТОР</small></span></a>
+    <p>Региональный справочник восьми районов северо-востока Башкортостана.</p>
+    <p>{site.contactName} · <a href={`tel:${site.contactPhoneRaw}`}>{site.contactPhone}</a> · <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+    <small>© 2026 Регион02 Навигатор</small>
+  </footer>
+</MainLayout>
+
+<style is:global>
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17251d;background:#fff;text-rendering:optimizeLegibility}
+  *{box-sizing:border-box}
+</style>
+
+<style>
+  a{color:inherit;text-decoration:none}
+  .topbar{height:82px;max-width:1180px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand-mark{width:43px;height:43px;border-radius:13px;background:#168451;color:#fff;display:grid;place-items:center;font-weight:850;font-size:17px;letter-spacing:-1px}
+  .brand strong{display:block;font-size:18px;letter-spacing:-.5px}
+  .brand small{display:block;font-size:9px;letter-spacing:2.5px;color:#43845f;font-weight:800;margin-top:3px}
+  .topbar nav{display:flex;gap:30px;color:#53645a;font-size:13px}
+  .topbar nav a:hover,.topbar nav a.current{color:#168451}
+  .add-link{border:1px solid #d6e5da;border-radius:9px;padding:12px 16px;font-size:12px;font-weight:700;color:#176b43}
+  .crumbs{max-width:1180px;margin:0 auto;padding:0 28px;font-size:12px;color:#8a968e}
+  .crumbs a:hover{color:#168451}
+  .hero{max-width:1180px;margin:0 auto;padding:36px 28px 56px}
+  .eyebrow{display:flex;align-items:center;gap:8px;color:#258253;text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:800}
+  .dot{width:7px;height:7px;background:#35a76b;border-radius:50%}
+  h1{font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-2.2px;margin:22px 0 18px;font-weight:800;max-width:860px}
+  .lead{max-width:720px;color:#5f6f65;font-size:17px;line-height:1.7;margin:0}
+  .hero-actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+  .button{border:0;background:#168451;color:#fff;border-radius:9px;padding:14px 23px;font-weight:750;font-size:13px;display:inline-block}
+  .ghost{border:1px solid #cfe2d4;border-radius:9px;padding:14px 23px;font-weight:700;font-size:13px;color:#176b43}
+  .updated{font-size:11px;color:#8a968e;margin-top:22px}
+  .band{background:#f6faf6;padding:46px 0}
+  .inner{max-width:1180px;margin:0 auto;padding:0 28px}
+  .band .inner{padding:0 28px}
+  h2{font-size:28px;letter-spacing:-1px;margin:0 0 20px}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .fact{background:#fff;border:1px solid #e4ede5;border-radius:14px;padding:20px}
+  .fact strong{display:block;font-size:26px;letter-spacing:-1px;color:#168451}
+  .fact span{display:block;font-size:12px;color:#70806f;line-height:1.5;margin-top:6px}
+  .source{font-size:11px;color:#8a968e;margin:16px 0 0}
+  .block{padding-top:56px;padding-bottom:8px}
+  .block p{max-width:760px;line-height:1.75;color:#44544a;font-size:15px}
+  .muted{color:#839087!important;font-size:13px!important}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:22px}
+  .card{border:1px solid #e4ede5;border-radius:16px;padding:24px;background:#fff;display:flex;flex-direction:column;gap:8px;scroll-margin-top:20px}
+  .card:target{border-color:#168451;box-shadow:0 12px 30px #174b2612}
+  .card-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .tag{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#168451;background:#edf7ef;border-radius:20px;padding:4px 10px}
+  .status{font-size:10px;font-weight:800;color:#8a968e;background:#f0f2f0;border-radius:20px;padding:4px 10px}
+  .card h3{font-size:18px;letter-spacing:-.4px;margin:6px 0 0;line-height:1.3}
+  .card p{margin:0;font-size:14px;line-height:1.65;color:#4a5a50;max-width:none}
+  .card .place{font-size:12px;color:#839087}
+  .card ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.7;color:#53645a}
+  .pub{background:#f6faf6;border-radius:10px;padding:14px;margin-top:6px}
+  .pub strong{font-size:12px;color:#168451}
+  .pub p{font-size:12px;line-height:1.6;margin-top:6px}
+  .pub .note{color:#839087}
+  .links{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+  .links a{font-size:13px;color:#176b43;font-weight:600}
+  .links a:hover,.ask:hover{text-decoration:underline}
+  .ask{margin-top:auto;padding-top:10px;font-size:13px;font-weight:750;color:#168451}
+  .own{background:#f6faf6;border-radius:18px;padding:34px}
+  .own p{margin-bottom:20px}
+  .steps{max-width:760px;padding-left:20px;line-height:1.75;color:#44544a;font-size:15px}
+  .steps li{margin-bottom:10px}
+  details{border-bottom:1px solid #e4ede5;padding:16px 0;max-width:820px}
+  summary{cursor:pointer;font-weight:700;font-size:15px}
+  details p{margin:12px 0 0!important}
+  .contact{line-height:1.9!important}
+  .contact a{color:#176b43;font-weight:600}
+  .contact a:hover,footer a:hover{text-decoration:underline}
+  .disclaimer{padding-bottom:56px}
+  .disclaimer p{font-size:12px!important;color:#7a897f!important;background:#f6f8f6;border-radius:12px;padding:16px 18px}
+  footer{max-width:1180px;margin:0 auto;padding:36px 28px 48px;border-top:1px solid #e7eee8;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer p{margin:0;font-size:12px;color:#7a897f}
+  footer small{font-size:11px;color:#9aa59d}
+  @media(max-width:850px){
+    .topbar nav{display:none}
+    .facts{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+    h2{font-size:24px}
+  }
+</style>
