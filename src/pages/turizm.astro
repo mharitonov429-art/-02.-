@@ -1,0 +1,42 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LeadForm from '../components/LeadForm.astro';
+import '../styles/base.css';
+
+const title = 'Туризм на северо-востоке Башкирии: Дуванский район, скала Сабакай';
+const description = 'Путешествия и туризм в Дуванском районе: скала Сабакай и пещеры, места съёмок «Вечного зова», маршруты и активный отдых на северо-востоке Башкортостана.';
+---
+<MainLayout title={title} description={description} canonicalPath="/turizm/">
+  <Header current="turizm" />
+  <nav class="crumbs" aria-label="Навигация по разделам"><a href="/">Главная</a> › <span>Туризм</span></nav>
+  <main>
+    <section class="page-hero">
+      <span class="eyebrow"><span class="dot"></span> Путешествия и туризм</span>
+      <h1>Туризм на северо-востоке Республики Башкортостан</h1>
+      <p class="lead-text">Скалы, пещеры, реки и сосновые леса Дуванского района. В этом разделе мы собираем места, которые стоит увидеть, и маршруты для поездки на выходные.</p>
+    </section>
+
+    <section class="inner block">
+      <h2>Что посмотреть в Дуванском районе</h2>
+      <div class="cards">
+        <article class="card">
+          <div><span class="tag">Памятник природы</span></div>
+          <h3>Скала Сабакай и пещеры</h3>
+          <p>Известняковая скала на реке Юрюзань высотой до 90 метров, три пещеры и места, где снимали сцены фильма «Вечный зов».</p>
+          <a class="more" href="/turizm/skala-sabakay/">Читать о скале Сабакай →</a>
+        </article>
+        <article class="card">
+          <div><span class="tag">Активный отдых</span><span class="status">Идея проекта</span></div>
+          <h3>Прогулки на квадроциклах по району</h3>
+          <p>Короткие маршруты по окрестностям Месягутово и Дуванского района. Сейчас проект ищет партнёров и инвестора.</p>
+          <a class="more" href="/investicii/#kvadrocikly">Подробнее о проекте →</a>
+        </article>
+      </div>
+      <p class="muted" style="margin-top:18px">Раздел дополняется. Знаете интересное место района или предлагаете маршрут? <button type="button" class="ghost" data-lead="Предложить место для раздела «Туризм»">Написать нам</button></p>
+    </section>
+  </main>
+  <Footer />
+  <LeadForm />
+</MainLayout>

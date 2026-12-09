@@ -1,0 +1,73 @@
+---
+import site from '../data/site.json';
+---
+<dialog id="lead" class="lead" aria-labelledby="lead-title">
+  <form method="dialog" class="lead-x"><button aria-label="Закрыть окно">×</button></form>
+  <h2 id="lead-title">Оставить заявку</h2>
+  <p class="lead-topic" id="lead-topic"></p>
+  {site.formEmbedUrl ? (
+    <iframe class="lead-frame" src={site.formEmbedUrl} title="Форма заявки" loading="lazy"></iframe>
+  ) : (
+    <form id="lead-form" novalidate>
+      <label>Ваше имя<input name="name" required autocomplete="name" /></label>
+      <label>Телефон<input name="phone" type="tel" required autocomplete="tel" placeholder="+7 ..." /></label>
+      <label>Электронная почта (по желанию)<input name="email" type="email" autocomplete="email" /></label>
+      <label>Сообщение<textarea name="message" rows="3" placeholder="Что вас интересует"></textarea></label>
+      <label class="lead-check"><input type="checkbox" name="consent" required /> <span>Согласен на обработку персональных данных. <a href="/politika/" target="_blank">Политика конфиденциальности</a></span></label>
+      <button type="submit" class="lead-send">Отправить заявку</button>
+    </form>
+  )}
+  <p class="lead-ok" id="lead-ok" hidden>Откроется ваша почтовая программа с готовым письмом: нажмите «Отправить». Если письмо не открылось, напишите на <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> или позвоните.</p>
+  <p class="lead-alt">Или позвоните: <a href={`tel:${site.contactPhoneRaw}`}>{site.contactPhone}</a></p>
+</dialog>
+
+<script define:vars={{ email: site.contactEmail }}>
+  (function () {
+    var dlg = document.getElementById('lead');
+    if (!dlg) return;
+    var topic = document.getElementById('lead-topic');
+    var form = document.getElementById('lead-form');
+    var ok = document.getElementById('lead-ok');
+    var current = '';
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lead]');
+      if (!b) return;
+      e.preventDefault();
+      current = b.getAttribute('data-lead') || 'Заявка с сайта';
+      topic.textContent = current;
+      ok.hidden = true;
+      if (form) form.hidden = false;
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      var d = new FormData(form);
+      var body = 'Тема: ' + current + '\nИмя: ' + d.get('name') + '\nТелефон: ' + d.get('phone') + '\nПочта: ' + (d.get('email') || '—') + '\nСообщение: ' + (d.get('message') || '—') + '\nСогласие на обработку персональных данных: да';
+      try { if (window.ym) ym(114957601, 'reachGoal', 'lead_form'); } catch (_) {}
+      window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Заявка с сайта регион02.рф: ' + current) + '&body=' + encodeURIComponent(body);
+      form.hidden = true;
+      ok.hidden = false;
+    });
+  })();
+</script>
+
+<style is:global>
+  .lead{border:0;border-radius:18px;padding:28px;max-width:440px;width:calc(100% - 32px);box-shadow:0 24px 60px #0f2e1d33;font-family:inherit;color:#17251d}
+  .lead::backdrop{background:#0f2e1d66}
+  .lead h2{margin:0 0 6px;font-size:22px;letter-spacing:-.6px}
+  .lead-x{position:absolute;top:10px;right:12px}
+  .lead-x button{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#7a897f}
+  .lead-topic{margin:0 0 16px;font-size:13px;color:#168451;font-weight:700}
+  .lead label{display:block;font-size:12px;color:#53645a;margin-bottom:12px}
+  .lead input:not([type=checkbox]),.lead textarea{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid #d6e5da;border-radius:9px;font:inherit;font-size:14px}
+  .lead input:focus,.lead textarea:focus{outline:2px solid #168451;outline-offset:1px}
+  .lead .lead-check{display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+  .lead .lead-check a{color:#168451;text-decoration:underline}
+  .lead-send{width:100%;border:0;background:#168451;color:#fff;border-radius:9px;padding:14px;font:inherit;font-weight:750;font-size:14px;cursor:pointer}
+  .lead-ok{font-size:13px;line-height:1.6;color:#44544a;background:#f6faf6;border-radius:10px;padding:14px}
+  .lead-alt{margin:14px 0 0;font-size:12px;color:#7a897f}
+  .lead-alt a,.lead-ok a{color:#168451;font-weight:600}
+  .lead-frame{width:100%;height:420px;border:0}
+</style>

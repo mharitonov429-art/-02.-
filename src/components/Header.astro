@@ -1,0 +1,21 @@
+---
+const { current = '' } = Astro.props;
+const items = [
+  ['/katalog/', 'Каталог', 'katalog'],
+  ['/#districts', 'Районы', ''],
+  ['/turizm/', 'Туризм', 'turizm'],
+  ['/investicii/', 'Инвестиции', 'investicii'],
+  ['/#partners', 'Партнёры', ''],
+  ['/#about', 'О проекте', '']
+];
+---
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Регион02 Навигатор — главная">
+    <span class="brand-mark">02</span>
+    <span><strong>Регион02</strong><small>НАВИГАТОР</small></span>
+  </a>
+  <nav aria-label="Основное меню">
+    {items.map(([href, label, key]) => <a href={href} class={key && key === current ? 'current' : ''} aria-current={key && key === current ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <button type="button" class="add-link" data-lead="Вопрос по сайту">Написать нам</button>
+</header>

@@ -1,0 +1,31 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LeadForm from '../components/LeadForm.astro';
+import '../styles/base.css';
+const blocks = [
+  ['Автовладельцам', 'ОСАГО и КАСКО для водителей района.'],
+  ['Жильё и ипотека', 'Страхование дома, квартиры и ипотечное страхование.'],
+  ['Путешествия и активный отдых', 'Полисы для поездок и занятий спортом, в том числе мотоспортом и квадроциклами.'],
+  ['Хозяйствам и бизнесу', 'Страхование имущества и сельскохозяйственных рисков.']
+];
+---
+<MainLayout title="Страхование: подбор полиса — Регион02 Навигатор" description="Раздел о страховании в подготовке." canonicalPath="/strahovanie/" noindex={true}>
+  <Header />
+  <main>
+    <section class="page-hero">
+      <span class="eyebrow"><span class="dot"></span> Страхование</span>
+      <h1>Страхование для жителей и бизнеса района</h1>
+      <p class="lead-text">Раздел в подготовке. Мы подключаем страховые сервисы, чтобы можно было подобрать полис, не выезжая из района.</p>
+    </section>
+    <section class="inner block">
+      <div class="cards">
+        {blocks.map(([t, d]) => <article class="card"><span class="status" style="align-self:flex-start">Партнёр подключается</span><h3>{t}</h3><p>{d}</p></article>)}
+      </div>
+      <p class="note" style="margin-top:20px">Страница временно закрыта от индексации. Перед публикацией партнёрских ссылок нужны договор с партнёром, пометка «Реклама» и сведения о рекламодателе.</p>
+    </section>
+  </main>
+  <Footer />
+  <LeadForm />
+</MainLayout>

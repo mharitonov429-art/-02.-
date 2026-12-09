@@ -1,0 +1,110 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LeadForm from '../components/LeadForm.astro';
+import reestr from '../data/reestr.json';
+import '../styles/base.css';
+
+const title = 'Каталог организаций Дуванского района и Месягутово: предприятия и компании';
+const description = 'Справочник организаций Дуванского района и села Месягутово: торговля, строительство, сельское хозяйство, производство, услуги. Данные реестра МСП на 8 декабря 2026 года.';
+const items = reestr.items;
+const rubrics = [...new Set(items.map(i => i.rubric))].sort();
+const places = [...new Set(items.map(i => i.settlement))].sort();
+const ipRubrics = Object.entries(reestr.ipByRubric);
+---
+<MainLayout title={title} description={description} canonicalPath="/katalog/">
+  <Header current="katalog" />
+  <nav class="crumbs" aria-label="Навигация по разделам"><a href="/">Главная</a> › <span>Каталог организаций</span></nav>
+  <main>
+    <section class="page-hero">
+      <span class="eyebrow"><span class="dot"></span> Дуванский район</span>
+      <h1>Каталог организаций Дуванского района и Месягутово</h1>
+      <p class="lead-text">Действующие юридические лица района по данным реестра малого и среднего предпринимательства. Выберите село или направление и найдите организацию.</p>
+    </section>
+
+    <section class="inner block">
+      <div class="filters">
+        <label>Поиск<input id="f-q" type="search" placeholder="Название или вид деятельности" /></label>
+        <label>Населённый пункт<select id="f-s"><option value="">Все</option>{places.map(p => <option value={p}>{p}</option>)}</select></label>
+        <label>Направление<select id="f-r"><option value="">Все</option>{rubrics.map(r => <option value={r}>{r}</option>)}</select></label>
+      </div>
+      <p class="muted" id="f-count">Найдено: {items.length}</p>
+      <div class="orgs" id="orgs">
+        {items.map(o => (
+          <article class="org" data-s={o.settlement} data-r={o.rubric} data-q={(o.name + ' ' + o.activity).toLowerCase()}>
+            <div class="org-top"><span class="tag">{o.rubric}</span><span class="status">{o.size}</span></div>
+            <h3>{o.name}</h3>
+            <p class="org-place">{o.settlement}, Дуванский район</p>
+            <p class="org-act">Вид деятельности по реестру: {o.okved} {o.activity}</p>
+            <details class="org-req"><summary>Реквизиты</summary><p>ИНН {o.inn}<br />ОГРН {o.ogrn}</p></details>
+            <button type="button" class="org-fix" data-lead={'Обновить карточку: ' + o.name}>Сообщить об ошибке или обновить карточку</button>
+          </article>
+        ))}
+      </div>
+      <p class="muted" id="f-empty" hidden>Ничего не найдено. Измените условия поиска.</p>
+      <p class="note" style="margin-top:20px">Реквизиты: {reestr.source}, по состоянию на {reestr.asOf}. Вид деятельности указан по основному коду ОКВЭД и может отличаться от фактической работы организации.</p>
+    </section>
+
+    <section class="inner block">
+      <h2>Индивидуальные предприниматели</h2>
+      <p>В реестре по району числится {reestr.ip} индивидуальных предпринимателей. Мы публикуем их только по заявке и с согласием: так в справочнике появляются телефон, график и описание, которых нет в реестре.</p>
+      <div class="actions"><button type="button" class="button" data-lead="Добавить бизнес (ИП) в справочник">Добавить свой бизнес</button></div>
+      <p class="muted" style="margin-top:20px">Сколько ИП по направлениям (без имён):</p>
+      <table>
+        <tbody>{ipRubrics.map(([r, n]) => <tr><td>{r}</td><td>{n}</td></tr>)}</tbody>
+      </table>
+    </section>
+
+    <section class="inner block">
+      <h2>Другие справочники проекта</h2>
+      <div class="callbox">
+        <p><a href="https://severovostok-rb.ru/medicina/" target="_blank" rel="noopener">Медицина пяти районов →</a> больницы, клиники и специалисты.</p>
+        <p><a href="https://severovostok-rb.ru/uslugi/" target="_blank" rel="noopener">Бытовые услуги →</a> сантехник, электрик, сиделка и другие.</p>
+        <p><a href="https://zoo-rus.ru/" target="_blank" rel="noopener">Ветеринария →</a> клиники, аптеки и магазины для животных.</p>
+        <p><a href="https://xn----7sbavm3abdeguerd1d.xn--p1ai/" target="_blank" rel="noopener">Пансионаты →</a> как выбрать пансионат для пожилого человека.</p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <LeadForm />
+</MainLayout>
+
+<script>
+  const q = document.getElementById('f-q') as HTMLInputElement;
+  const s = document.getElementById('f-s') as HTMLSelectElement;
+  const r = document.getElementById('f-r') as HTMLSelectElement;
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.org'));
+  const count = document.getElementById('f-count')!;
+  const empty = document.getElementById('f-empty')!;
+  function apply() {
+    const text = q.value.trim().toLowerCase();
+    let n = 0;
+    cards.forEach(c => {
+      const ok = (!s.value || c.dataset.s === s.value) && (!r.value || c.dataset.r === r.value) && (!text || (c.dataset.q || '').includes(text));
+      c.hidden = !ok;
+      if (ok) n++;
+    });
+    count.textContent = 'Найдено: ' + n;
+    empty.hidden = n !== 0;
+  }
+  [q, s, r].forEach(el => el.addEventListener('input', apply));
+</script>
+
+<style is:global>
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  .filters label{font-size:12px;color:#53645a}
+  .filters input,.filters select{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #d6e5da;border-radius:9px;font:inherit;font-size:14px;background:#fff}
+  .orgs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:8px}
+  .org{border:1px solid #e4ede5;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .org[hidden]{display:none}
+  .org-top{display:flex;gap:8px;flex-wrap:wrap}
+  .org h3{font-size:16px;line-height:1.35;margin-top:6px}
+  .org-place{margin:0;font-size:12px;color:#839087}
+  .org-act{margin:0;font-size:13px;line-height:1.55;color:#4a5a50}
+  .org-req summary{font-size:12px;font-weight:600;color:#168451}
+  .org-req{border:0;padding:4px 0;max-width:none}
+  .org-req p{font-size:12px!important;margin:6px 0 0!important}
+  .org-fix{margin-top:auto;align-self:flex-start;background:none;border:0;padding:6px 0 0;font:inherit;font-size:12px;color:#7a897f;cursor:pointer;text-decoration:underline}
+  @media(max-width:850px){.filters{grid-template-columns:1fr}.orgs{grid-template-columns:1fr}}
+</style>

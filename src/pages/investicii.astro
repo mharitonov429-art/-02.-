@@ -2,6 +2,8 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import projects from '../data/investments.json';
 import site from '../data/site.json';
+import Footer from '../components/Footer.astro';
+import LeadForm from '../components/LeadForm.astro';
 
 const title = 'Инвестиции в Месягутово и Дуванском районе: проекты Северо-Востока Башкирии';
 const description = 'Инвестиционные проекты Месягутово и Дуванского района: пансионат, ФОК, ветклиника, торговые помещения, ИИ-центр, гидропоника. Ищем частных инвесторов.';
@@ -19,7 +21,7 @@ const facts = [
 const faq = [
   {
     q: 'Какие инвестиционные проекты есть в Месягутово и Дуванском районе?',
-    a: 'На этой странице собраны проекты, под которые мы ищем частных инвесторов: летний комплекс на набережной реки Ай, пансионат, торговые помещения, доходный дом, физкультурно-оздоровительный комплекс, ветеринарная клиника, серверный центр для локального ИИ, контактный зоопарк, гидропонная светокультура и водородные технологии.'
+    a: 'На этой странице собраны проекты, под которые мы ищем частных инвесторов: летний комплекс на набережной реки Ай, пансионат, торговые помещения, доходный дом, физкультурно-оздоровительный комплекс, ветеринарная клиника, серверный центр для локального ИИ, контактный зоопарк, гидропонная светокультура, прогулки на квадроциклах, мотодром с центром мототехники и водородные технологии.'
   },
   {
     q: 'Это официальный инвестиционный портал района?',
@@ -82,13 +84,14 @@ const jsonLd = {
       <span><strong>Регион02</strong><small>НАВИГАТОР</small></span>
     </a>
     <nav aria-label="Основное меню">
-      <a href="/#catalog">Каталог</a>
+      <a href="/katalog/">Каталог</a>
       <a href="/#districts">Районы</a>
+      <a href="/turizm/">Туризм</a>
       <a href="/#partners">Партнёры</a>
       <a href="/investicii/" aria-current="page" class="current">Инвестиции</a>
       <a href="/#about">О проекте</a>
     </nav>
-    <a class="add-link" href={mail('Инвестиции: вопрос по проектам')}>Написать нам</a>
+    <button type="button" class="add-link" data-lead="Вопрос по инвестиционным проектам">Написать нам</button>
   </header>
 
   <main>
@@ -100,7 +103,7 @@ const jsonLd = {
       <p class="lead">Месягутово и Дуванский район: частные инвестиционные проекты на северо-востоке Башкирии. Здесь собраны идеи и площадки, под которые мы ищем частных инвесторов, партнёров и благотворителей.</p>
       <div class="hero-actions">
         <a class="button" href="#proekty">Смотреть проекты</a>
-        <a class="ghost" href={mail('Инвестиции: хочу получить описания проектов')}>Запросить описания</a>
+        <button type="button" class="ghost" data-lead="Описания инвестиционных проектов">Запросить описания</button>
       </div>
       <p class="updated">Обновлено: <time datetime={updated}>8 декабря 2026</time></p>
     </section>
@@ -123,7 +126,7 @@ const jsonLd = {
 
     <section class="inner block" id="proekty">
       <h2>Инвестиционные проекты Месягутово и Дуванского района</h2>
-      <p class="muted">Ниже десять проектов. По каждому можно запросить подробное описание.</p>
+      <p class="muted">Ниже двенадцать проектов. По каждому можно запросить подробное описание.</p>
       <div class="grid">
         {projects.map((p, i) => (
           <article class="card" id={p.id}>
@@ -137,13 +140,13 @@ const jsonLd = {
             {p.points && <ul>{p.points.map(point => <li>{point}</li>)}</ul>}
             {p.publication && (
               <div class="pub">
-                <strong>Научная основа</strong>
+                <strong>{p.publication.label || 'Научная основа'}</strong>
                 <p>{p.publication.authors} {p.publication.title} // {p.publication.source}</p>
                 <p class="note">{p.publication.note}</p>
               </div>
             )}
-            {p.links.length > 0 && <div class="links">{p.links.map(l => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}</div>}
-            <a class="ask" href={mail('Инвестиции: ' + p.title)}>Запросить описание проекта →</a>
+            {p.links.length > 0 && <div class="links">{p.links.map(l => <a href={l.url} {...(l.url.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}{l.url.startsWith('http') ? ' ↗' : ' →'}</a>)}</div>}
+            <button type="button" class="ask" data-lead={'Инвестиционный проект: ' + p.title}>Запросить описание проекта →</button>
           </article>
         ))}
       </div>
@@ -153,7 +156,7 @@ const jsonLd = {
       <div class="own">
         <h2>Есть другой запрос или проект</h2>
         <p>Мы готовы подобрать площадку или партнёров под ваш запрос в районе, а также описать и представить инвесторам ваш собственный проект. Напишите, что вас интересует.</p>
-        <a class="button" href={mail('Инвестиции: другой запрос')}>Отправить запрос</a>
+        <button type="button" class="button" data-lead="Другой инвестиционный запрос">Отправить запрос</button>
       </div>
     </section>
 
@@ -186,12 +189,8 @@ const jsonLd = {
     </section>
   </main>
 
-  <footer>
-    <a class="brand" href="/"><span class="brand-mark">02</span><span><strong>Регион02</strong><small>НАВИГАТОР</small></span></a>
-    <p>Региональный справочник восьми районов северо-востока Башкортостана.</p>
-    <p>{site.contactName} · <a href={`tel:${site.contactPhoneRaw}`}>{site.contactPhone}</a> · <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
-    <small>© 2026 Регион02 Навигатор</small>
-  </footer>
+  <Footer />
+  <LeadForm />
 </MainLayout>
 
 <style is:global>
@@ -209,7 +208,7 @@ const jsonLd = {
   .brand small{display:block;font-size:9px;letter-spacing:2.5px;color:#43845f;font-weight:800;margin-top:3px}
   .topbar nav{display:flex;gap:30px;color:#53645a;font-size:13px}
   .topbar nav a:hover,.topbar nav a.current{color:#168451}
-  .add-link{border:1px solid #d6e5da;border-radius:9px;padding:12px 16px;font-size:12px;font-weight:700;color:#176b43}
+  .add-link{border:1px solid #d6e5da;background:#fff;border-radius:9px;padding:12px 16px;font:inherit;font-size:12px;font-weight:700;color:#176b43;cursor:pointer}
   .crumbs{max-width:1180px;margin:0 auto;padding:0 28px;font-size:12px;color:#8a968e}
   .crumbs a:hover{color:#168451}
   .hero{max-width:1180px;margin:0 auto;padding:36px 28px 56px}
@@ -218,8 +217,8 @@ const jsonLd = {
   h1{font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-2.2px;margin:22px 0 18px;font-weight:800;max-width:860px}
   .lead{max-width:720px;color:#5f6f65;font-size:17px;line-height:1.7;margin:0}
   .hero-actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
-  .button{border:0;background:#168451;color:#fff;border-radius:9px;padding:14px 23px;font-weight:750;font-size:13px;display:inline-block}
-  .ghost{border:1px solid #cfe2d4;border-radius:9px;padding:14px 23px;font-weight:700;font-size:13px;color:#176b43}
+  .button{border:0;background:#168451;color:#fff;border-radius:9px;padding:14px 23px;font:inherit;font-weight:750;font-size:13px;display:inline-block;cursor:pointer}
+  .ghost{border:1px solid #cfe2d4;background:#fff;border-radius:9px;padding:14px 23px;font:inherit;font-weight:700;font-size:13px;color:#176b43;cursor:pointer}
   .updated{font-size:11px;color:#8a968e;margin-top:22px}
   .band{background:#f6faf6;padding:46px 0}
   .inner{max-width:1180px;margin:0 auto;padding:0 28px}
@@ -250,7 +249,7 @@ const jsonLd = {
   .links{display:flex;flex-direction:column;gap:6px;margin-top:4px}
   .links a{font-size:13px;color:#176b43;font-weight:600}
   .links a:hover,.ask:hover{text-decoration:underline}
-  .ask{margin-top:auto;padding-top:10px;font-size:13px;font-weight:750;color:#168451}
+  .ask{margin-top:auto;align-self:flex-start;padding:10px 0 0;font:inherit;font-size:13px;font-weight:750;color:#168451;background:none;border:0;cursor:pointer;text-align:left}
   .own{background:#f6faf6;border-radius:18px;padding:34px}
   .own p{margin-bottom:20px}
   .steps{max-width:760px;padding-left:20px;line-height:1.75;color:#44544a;font-size:15px}
