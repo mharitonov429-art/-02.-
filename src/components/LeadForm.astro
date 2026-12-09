@@ -6,7 +6,7 @@ import site from '../data/site.json';
   <h2 id="lead-title">Оставить заявку</h2>
   <p class="lead-topic" id="lead-topic"></p>
   {site.formEmbedUrl ? (
-    <iframe class="lead-frame" src={site.formEmbedUrl} title="Форма заявки" loading="lazy"></iframe>
+    <iframe id="lead-frame" class="lead-frame" data-src={site.formEmbedUrl} title="Форма заявки"></iframe>
   ) : (
     <form id="lead-form" novalidate>
       <label>Ваше имя<input name="name" required autocomplete="name" /></label>
@@ -17,7 +17,8 @@ import site from '../data/site.json';
       <button type="submit" class="lead-send">Отправить заявку</button>
     </form>
   )}
-  <p class="lead-ok" id="lead-ok" hidden>Откроется ваша почтовая программа с готовым письмом: нажмите «Отправить». Если письмо не открылось, напишите на <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> или позвоните.</p>
+  <p class="lead-ok" id="lead-ok" hidden>Откроется ваша почтовая программа с готовым письмом: нажмите «Отправить». Если письмо не открылось, скопируйте текст заявки и отправьте его на <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+  <button type="button" id="lead-copy" class="lead-copy" hidden>Скопировать текст заявки</button>
   <p class="lead-alt">Или позвоните: <a href={`tel:${site.contactPhoneRaw}`}>{site.contactPhone}</a></p>
 </dialog>
 
@@ -28,6 +29,9 @@ import site from '../data/site.json';
     var topic = document.getElementById('lead-topic');
     var form = document.getElementById('lead-form');
     var ok = document.getElementById('lead-ok');
+    var frame = document.getElementById('lead-frame');
+    var copyBtn = document.getElementById('lead-copy');
+    var lastBody = '';
     var current = '';
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-lead]');
@@ -36,7 +40,9 @@ import site from '../data/site.json';
       current = b.getAttribute('data-lead') || 'Заявка с сайта';
       topic.textContent = current;
       ok.hidden = true;
+      if (copyBtn) copyBtn.hidden = true;
       if (form) form.hidden = false;
+      if (frame) { var u = frame.getAttribute('data-src'); frame.src = u + (u.indexOf('?') > -1 ? '&' : '?') + 'topic=' + encodeURIComponent(current); }
       if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
     });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
@@ -45,10 +51,15 @@ import site from '../data/site.json';
       if (!form.reportValidity()) return;
       var d = new FormData(form);
       var body = 'Тема: ' + current + '\nИмя: ' + d.get('name') + '\nТелефон: ' + d.get('phone') + '\nПочта: ' + (d.get('email') || '—') + '\nСообщение: ' + (d.get('message') || '—') + '\nСогласие на обработку персональных данных: да';
+      lastBody = body;
       try { if (window.ym) ym(114957601, 'reachGoal', 'lead_form'); } catch (_) {}
       window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Заявка с сайта регион02.рф: ' + current) + '&body=' + encodeURIComponent(body);
       form.hidden = true;
       ok.hidden = false;
+      if (copyBtn) { copyBtn.hidden = false; copyBtn.textContent = 'Скопировать текст заявки'; }
+    });
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(lastBody).then(function () { copyBtn.textContent = 'Скопировано'; });
     });
   })();
 </script>
@@ -69,5 +80,6 @@ import site from '../data/site.json';
   .lead-ok{font-size:13px;line-height:1.6;color:#44544a;background:#f6faf6;border-radius:10px;padding:14px}
   .lead-alt{margin:14px 0 0;font-size:12px;color:#7a897f}
   .lead-alt a,.lead-ok a{color:#168451;font-weight:600}
-  .lead-frame{width:100%;height:420px;border:0}
+  .lead-frame{width:100%;height:480px;border:0}
+  .lead-copy{margin-top:10px;border:1px solid #cfe2d4;background:#fff;border-radius:9px;padding:10px 14px;font:inherit;font-size:13px;font-weight:700;color:#176b43;cursor:pointer}
 </style>
