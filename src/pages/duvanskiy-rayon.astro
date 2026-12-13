@@ -1,0 +1,167 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LeadForm from '../components/LeadForm.astro';
+import d from '../data/duvan.json';
+import '../styles/base.css';
+
+const title = 'Дуванский район: администрация, сельские поселения и контакты';
+const description = 'Администрация Дуванского района и 13 сельских поселений: адреса, телефоны, главы, сайты и список из 47 населённых пунктов. Центр района — Месягутово.';
+const url = new URL('/duvanskiy-rayon/', Astro.site ?? Astro.url).href;
+const a = d.admin;
+
+const places = d.villages
+  .flatMap(v => v.places.map(p => ({ name: p, vid: v.id, vname: v.name })))
+  .sort((x, y) => x.name.replace(/^[а-я]\.\s/, '').localeCompare(y.name.replace(/^[а-я]\.\s/, ''), 'ru'));
+
+const faq = [
+  { q: 'Где находится администрация Дуванского района?', a: `Администрация находится в селе Месягутово по адресу: ${a.address}.` },
+  { q: 'Какой телефон администрации Дуванского района?', a: `Телефон приёмной: ${a.phone}. Электронная почта: ${a.email}.` },
+  { q: 'Когда принимает глава администрации Дуванского района?', a: `Приём граждан проходит ${a.reception}. Главой администрации указан ${a.head}.` },
+  { q: 'Сколько сельских поселений в Дуванском районе?', a: 'В составе района 13 сельских поселений (сельсоветов) и 47 сельских населённых пунктов.' },
+  { q: 'Какой населённый пункт является центром Дуванского района?', a: 'Административный центр района — село Месягутово. До переноса центра в Месягутово районным центром было село Дуван.' }
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'GovernmentOffice',
+      name: 'Администрация Дуванского района Республики Башкортостан',
+      url: a.site,
+      telephone: a.phone,
+      email: a.email,
+      address: { '@type': 'PostalAddress', postalCode: '452530', addressRegion: 'Республика Башкортостан', addressLocality: 'Месягутово', streetAddress: 'ул. Игнатия Усова, д. 6', addressCountry: 'RU' },
+      openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday'], opens: '09:00', closes: '18:00' }]
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', Astro.site ?? Astro.url).href },
+        { '@type': 'ListItem', position: 2, name: 'Дуванский район', item: url }
+      ]
+    }
+  ]
+};
+const phoneRaw = (s) => '+7' + s.replace(/\D/g, '').replace(/^7/, '').slice(0, 10);
+---
+<MainLayout title={title} description={description} canonicalPath="/duvanskiy-rayon/">
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <Header current="duvan" />
+  <nav class="crumbs" aria-label="Навигация по разделам"><a href="/">Главная</a> › <span>Дуванский район</span></nav>
+  <main>
+    <section class="page-hero">
+      <span class="eyebrow"><span class="dot"></span> Республика Башкортостан · северо-восток</span>
+      <h1>Дуванский район: администрация, сельские поселения и контакты</h1>
+      <p class="lead-text">Справочные сведения о Дуванском районе с центром в Месягутово: как связаться с администрацией, где находятся сельсоветы и какие населённые пункты входят в район.</p>
+      <p class="muted">Сведения актуальны на {d.asOf}.</p>
+    </section>
+
+    <section class="inner block">
+      <h2>Дуванский район коротко</h2>
+      <div class="facts">
+        <div class="fact"><strong>Месягутово</strong><span>административный центр района, около 12 тысяч жителей</span></div>
+        <div class="fact"><strong>{d.area} км²</strong><span>площадь района, лесами занято {d.forest}</span></div>
+        <div class="fact"><strong>{d.population}</strong><span>жителей района ({d.populationNote})</span></div>
+        <div class="fact"><strong>13 / 47</strong><span>сельских поселений и сельских населённых пунктов</span></div>
+      </div>
+      <p>Район расположен на северо-востоке Республики Башкортостан, на Уфимском плато. Всё население района сельское. По переписи 2020 года большинство жителей составляют русские (около 63 %), далее башкиры (около 21 %) и татары (около 13 %).</p>
+    </section>
+
+    <section class="inner block" id="administraciya">
+      <h2>Администрация Дуванского района</h2>
+      <div class="card contact">
+        <dl>
+          <dt>Адрес</dt><dd>{a.address}</dd>
+          <dt>Телефон приёмной</dt><dd><a href={`tel:${a.phoneRaw}`}>{a.phone}</a></dd>
+          <dt>Электронная почта</dt><dd><a href={`mailto:${a.email}`}>{a.email}</a></dd>
+          <dt>Официальный сайт</dt><dd><a href={a.site} target="_blank" rel="noopener">duvan.bashkortostan.ru</a></dd>
+          <dt>График работы</dt><dd>{a.hours}</dd>
+          <dt>Глава администрации</dt><dd>{a.head}</dd>
+          <dt>Приём граждан</dt><dd>{a.reception}</dd>
+          <dt>Официальные страницы</dt><dd>{a.social.map((s, i) => <><a href={s.url} target="_blank" rel="noopener">{s.name}</a>{i < a.social.length - 1 ? ', ' : ''}</>)}</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="inner block" id="poseleniya">
+      <h2>Сельские поселения Дуванского района</h2>
+      <p>В районе 13 сельских поселений. Ниже контакты каждой администрации и список населённых пунктов, которые в неё входят.</p>
+      <div class="cards">
+        {d.villages.map(v => (
+          <article class="card village" id={v.id}>
+            <h3>{v.name}</h3>
+            <p class="vmeta">Центр: {v.center} · население: {v.population.toLocaleString('ru-RU')} чел.</p>
+            <dl>
+              <dt>Глава поселения</dt><dd>{v.head}</dd>
+              <dt>Адрес</dt><dd>{v.address}</dd>
+              <dt>Телефон</dt><dd><a href={`tel:${phoneRaw(v.phone)}`}>{v.phone}</a></dd>
+              <dt>Почта</dt><dd>{v.emails.map((e, i) => <><a href={`mailto:${e}`}>{e}</a>{i < v.emails.length - 1 ? ', ' : ''}</>)}</dd>
+              <dt>Сайт</dt><dd><a href={v.site} target="_blank" rel="noopener nofollow">{v.site.replace(/^https?:\/\//, '')}</a></dd>
+              <dt>Населённые пункты</dt><dd>{v.places.join(', ')}</dd>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="inner block" id="naselennye-punkty">
+      <h2>Все населённые пункты района</h2>
+      <p class="muted">В алфавитном порядке, с указанием сельского поселения.</p>
+      <ul class="plist">
+        {places.map(p => <li><strong>{p.name}</strong> <a href={`#${p.vid}`}>{p.vname}</a></li>)}
+      </ul>
+    </section>
+
+    <section class="inner block">
+      <h2>Из истории района</h2>
+      <p>Земли района заселены с эпохи неолита: следы древних стоянок найдены у пещеры Сабакай и у сёл Метели и Елабуга. В XIV веке сюда пришло башкирское племя дуван, от которого район получил название. С XVIII века территорию активно осваивали русские крестьяне. Современный Дуванский район образован 20 августа 1930 года; сначала его центром было село Дуван, позже центр перенесли в Месягутово. В 1970-х годах в районе, в частности в селе Тастуба и у скалы Сабакай, снимали сцены фильма «Вечный зов». Подробнее читайте в разделе <a href="/turizm/skala-sabakay/" style="color:#168451;font-weight:650">о скале Сабакай</a>.</p>
+    </section>
+
+    <section class="inner block">
+      <h2>Организации и проекты района</h2>
+      <div class="callbox">
+        <p><a href="/katalog/">Каталог организаций →</a> 134 действующих юридических лица Дуванского района.</p>
+        <p><a href="/investicii/">Инвестиционные проекты →</a> Месягутово и Дуванский район.</p>
+        <p><a href="/turizm/">Туризм →</a> места района и маршруты.</p>
+        <p><a href="https://zoo-rus.ru/" target="_blank" rel="noopener">Ветеринария Месягутово →</a> клиники, аптеки и магазины для животных.</p>
+      </div>
+    </section>
+
+    <section class="inner block" id="voprosy">
+      <h2>Вопросы о Дуванском районе</h2>
+      {faq.map(item => (
+        <details><summary>{item.q}</summary><p>{item.a}</p></details>
+      ))}
+    </section>
+
+    <section class="inner block">
+      <p class="note">Сведения собраны из открытых официальных источников: сайта администрации Дуванского района (duvan.bashkortostan.ru), сайтов сельских поселений и статистических данных. Контакты администрации актуальны на {a.asOf}, контакты сельских поселений на {d.asOf}. Это не официальный ресурс администрации. Нашли неточность? <button type="button" class="ghost" style="padding:8px 14px" data-lead="Исправить сведения на странице «Дуванский район»">Сообщить об ошибке</button></p>
+    </section>
+  </main>
+  <Footer />
+  <LeadForm />
+</MainLayout>
+
+<style is:global>
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  .fact{background:#f6faf6;border:1px solid #e4ede5;border-radius:14px;padding:20px}
+  .fact strong{display:block;font-size:24px;letter-spacing:-1px;color:#168451}
+  .fact span{display:block;font-size:12px;color:#70806f;line-height:1.5;margin-top:6px}
+  dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:8px 16px;font-size:14px;line-height:1.6}
+  dt{color:#839087}
+  dd{margin:0;color:#2c3a31}
+  dd a{color:#176b43;font-weight:600}
+  dd a:hover{text-decoration:underline}
+  .contact{margin-top:8px;max-width:820px}
+  .village h3{font-size:17px}
+  .village dl{grid-template-columns:1fr;gap:2px 0}
+  .village dt{margin-top:8px;font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+  .vmeta{font-size:12px!important;color:#839087!important}
+  .plist{columns:3;column-gap:28px;padding:0;list-style:none;margin:14px 0 0;font-size:14px;line-height:1.9}
+  .plist li{break-inside:avoid}
+  .plist a{color:#839087;font-size:12px}
+  .plist a:hover{color:#168451}
+  @media(max-width:850px){.facts{grid-template-columns:repeat(2,1fr)}.plist{columns:1}dl{grid-template-columns:1fr}}
+</style>
